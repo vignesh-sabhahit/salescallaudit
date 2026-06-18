@@ -138,6 +138,30 @@ The skill assumes only four host capabilities: read a file, write a file, run a 
   by running in fresh contexts.
 - **Everything else is plain Python and plain JSON** — no host-specific APIs.
 
+## Running in Claude cowork / cloud sandboxes
+
+It runs unmodified, and the cloud sandbox is actually the *good* environment for it: it has Python
+and the sub-agent tool, so the judgment phases (3, 4, 7) take the fast fan-out path — calls read in
+parallel, the council's four seats run as parallel blind sub-agents — rather than the sequential
+loop a thinner host falls back to.
+
+Two practical notes:
+
+- **Data in / reports out.** Upload your data folder into the session workdir and run the phases as
+  in [`RUNBOOK.md`](RUNBOOK.md); download the five HTML pages from `reports/` at the end. The
+  `.gitignore` keeps `raw/`, `canonical/`, `analysis/`, and `reports/` out of any commit, so nothing
+  customer-specific lands in the repo even when the workspace is git-backed.
+- **Scale across sessions.** A full run is roughly `4 × calls` lens reads, which can outlast one
+  session. The skill is resumable — every phase writes to disk and the judgment phases skip work
+  already in `lens_merged_by_call.json` / `syn_out/` — so you can pick up where a session left off,
+  or scope a pilot first with `config.scope`.
+
+On data residency: a model reads every transcript, so the call content goes to the model provider on
+every lens read **in any host** — local Claude Code included. Running in Anthropic's cloud sandbox
+therefore adds no new recipient for an Anthropic-hosted run; it just also keeps the files at rest in
+the sandbox. The only case where the sandbox changes who sees the data is if you would otherwise run
+the lenses on a *local or self-hosted* model — then keep the run local.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
@@ -146,4 +170,4 @@ MIT — see [LICENSE](LICENSE).
 
 *Keywords: sales enablement, call audit, deal review, win-loss analysis, value selling, consequence
 selling, Gap Selling, Challenger sale, CRM stage history, stalled deals, pipeline review, rep
-coaching, transcript analysis, portable agent skill, Claude Code skill, Codex skill.*
+coaching, transcript analysis, portable agent skill, Claude Code skill, Claude cowork, Codex skill.*
