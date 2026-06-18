@@ -1,0 +1,38 @@
+{
+  "name": "salescallaudit",
+  "version": "1.0.0",
+  "description": "Read every sales call in a corpus front-to-back, fuse it with CRM stage history, and produce a deal-centric evidence audit: a five-page HTML report on whether reps turn a prospect's stated pain and cost into the spine of the call and a dated next step, plus an independent consultant-council diagnosis of why deals stall. Org, CRM, and transcript-source agnostic. No grep or keyword scoring decides evidence; a model reads each call in full.",
+  "type": "portable-agent-skill",
+  "entry": "SKILL.md",
+  "runbook": "RUNBOOK.md",
+  "invocation": "/salescallaudit [<data-folder>]",
+  "host": "any",
+  "hosts_supported": ["claude-code", "codex", "deepseek", "opencode", "generic-agent-cli"],
+  "tools_required": ["Read", "Write", "Bash", "AskUserQuestion"],
+  "tools_optional": ["WebFetch", "Agent"],
+  "runtime": {
+    "python": ">=3.9",
+    "python_deps": "stdlib only",
+    "model": "host-provided (any capable chat/reasoning model)"
+  },
+  "inputs": {
+    "required": ["call-transcripts", "crm-opportunity-export-with-stage-history"],
+    "recommended": ["company-context-or-website", "rep-roster", "crm-rep-notes", "per-call-recording-urls"]
+  },
+  "outputs": {
+    "type": "files",
+    "format": "html",
+    "pages": ["index.html", "council.html", "stall-autopsy.html", "opportunities.html", "reps.html"],
+    "default_directory": "<workdir>/reports/"
+  },
+  "method": {
+    "judgment": "model reads every transcript through four independent blind lenses; no keyword/regex filtering",
+    "plumbing": "deterministic Python joins, dedup, roll-ups, report generation",
+    "separation": "rep craft is reported separately from deal outcome",
+    "verification": "anti-slop gate on all authored prose; verbatim quotes exempt; computed verification gates"
+  },
+  "keywords": ["sales enablement", "call audit", "deal review", "win loss", "value selling", "consequence selling", "gap selling", "challenger", "crm", "stage history", "stalled deals", "pipeline", "rep coaching", "transcript analysis", "agent skill", "portable skill"],
+  "license": "MIT",
+  "repository": "https://github.com/vignesh-sabhahit/salescallaudit",
+  "author": "vignesh-sabhahit"
+}

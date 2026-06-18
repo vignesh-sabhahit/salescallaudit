@@ -1,0 +1,23 @@
+# Never commit a customer's data or their generated reports.
+# A run lives in its own --workdir; only the skill code belongs in git.
+runs/
+*.run/
+workdir/
+**/raw/
+**/canonical/
+**/analysis/
+**/reports/
+company_context.md
+config.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+*.log
+.idea/
+.vscode/

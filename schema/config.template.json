@@ -1,0 +1,79 @@
+{
+  "org_name": "",
+  "product_oneliner": "one sentence: what the company sells and to whom",
+  "as_of_date": "YYYY-MM-DD",
+  "timezone": "Asia/Kolkata",
+
+  "recording_link_label": "recording",
+
+  "org_domains": [
+    "__doc__: email domains that mean a participant is one of YOUR reps (e.g. 'acme.com'). Used by ingest.py to label participant sides. Leave empty if unknown; the lens reads still attribute each quote to rep vs prospect from context."
+  ],
+
+  "terminology": {
+    "stall_label": "Stalled"
+  },
+
+  "stage_map": {
+    "__doc__": "Map every RAW CRM stage label to one canonical class: open | won | lost | stalled. Fill from the operator's CRM; the keys must match the stage strings in deals.json exactly.",
+    "Qualification": "open",
+    "Demo": "open",
+    "Proposal": "open",
+    "Negotiation": "open",
+    "Hold": "stalled",
+    "Closed Won": "won",
+    "Closed Lost": "lost"
+  },
+
+  "stage_order": [
+    "__doc__: ordered funnel rungs (raw stage labels), earliest to latest, terminal stages last. Drives the funnel table.",
+    "Qualification", "Demo", "Proposal", "Negotiation", "Hold", "Closed Won", "Closed Lost"
+  ],
+
+  "demo_stage": "Demo",
+
+  "stalled_definition": {
+    "__doc__": "Set by Phase 0 (auto-detect biggest funnel leak, then operator confirms). A deal counts as stalled if it ever entered one of stage_names, OR sat in a non-terminal stage with no movement past inactivity_days.",
+    "stage_names": ["Hold"],
+    "inactivity_days": null,
+    "derived_from": "auto"
+  },
+
+  "partner_domains": [
+    "pwc.com", "ey.com", "kpmg.com", "deloitte.com", "accenture.com", "bcg.com",
+    "mckinsey.com", "kearney.com", "wipro.com", "tcs.com", "infosys.com"
+  ],
+
+  "scope": {
+    "__doc__": "Optional. Narrow the corpus before reading to control cost/time.",
+    "date_range": null,
+    "segments": null,
+    "sample_n": null
+  },
+
+  "caveats": [
+    "Co-occurrence is not win-rate. Per-product results are reported as won value, never as a product win-rate.",
+    "Qualification fields (MEDDIC/BANT) that read as zero on closed deals are a field-availability artifact. Only fill-rate is reported, not score.",
+    "CRM 'last modified' time is not the close date. Created time is used for cohorts and trends.",
+    "A current-stage snapshot undercounts mid-funnel stages and is not a funnel. Stage history is the source of the funnel.",
+    "Funnel rungs are distinct deals that ever reached a stage, not stage-occupancy rows. Each is labelled.",
+    "Every win-rate states its denominator."
+  ],
+
+  "name_fixes": {
+    "__doc__": "Optional manual rep-name merges rollup cannot infer (transcription misspellings, legal vs preferred names). Maps 'recorded as' -> 'counted as', e.g. {\"Sushant Jadav\": \"Sushant Jadhav\"}. Leave empty unless you have confirmed a specific merge; every applied merge is printed and shown in the report."
+  },
+
+  "ingest": {
+    "__doc__": "Optional. Override where raw files live and how CRM columns map, when the export does not match the default layout (raw/crm/deals.csv, raw/crm/stage_history.csv, raw/transcripts/**, raw/notes/**). crm_columns/stage_columns/meddic_columns map a canonical key to the exact header string in your export; leave a section out to let the synonym heuristics resolve it.",
+    "deals_file": null,
+    "stage_history_file": null,
+    "transcripts_dir": null,
+    "notes_dir": null,
+    "crm_columns": {},
+    "stage_columns": {},
+    "meddic_columns": {}
+  },
+
+  "custom_lens": null
+}
